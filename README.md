@@ -1,14 +1,53 @@
 # AI_Fuzz_Testing_Framework
 融合 DeepSeek大模型 + pywinauto/pyautogui + EasyOCR，实现对桌面应用的全自动随机输入测试与结果智能分析。
-AI-Fuzz/
-├── main.py                 # 主程序入口，循环控制
-├── deepseek_chat.py        # DeepSeek API交互，数据生成与修正
-├── mouse_click.py          # 鼠标操作封装（点击、粘贴输入）
-├── project_picture_get.py  # 截图+OCR调用
-├── word_processing.py      # OCR结果解析，支持文本/数字两种判断
-├── information_acquisition.py  # 窗口枚举、鼠标坐标获取（辅助工具）
-├── display.py              # tkinter浮窗显示信息（调试用）
-├── picture/                # 截图临时存放目录（自动清理）
-├── memory/                 # 存储对话历史（chat_history.json）
-├── csv_test_project/       # 生成的CSV测试数据存放目录 
-└── models/                 # EasyOCR模型缓存（可选）
+
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+
+---
+
+## 📖 项目背景
+
+在实习期间，我发现小规模研发团队存在以下痛点：
+- **UI 变动频繁**，传统基于坐标/断言的自动化脚本维护成本极高；
+- **人工回归测试耗时**，一次批量建品流程约需 5 分钟；
+- **缺少智能反馈机制**，测试失败后无法自动修正，需人工介入排查日志。
+
+本项目旨在打造一套 **“生成 → 执行 → 感知 → 纠错”** 全闭环的轻量级自动化测试框架，利用 AI 能力降低脚本维护成本，提升回归效率。
+
+---
+
+## ✨ 核心亮点
+
+| 特性 | 说明 |
+|------|------|
+| 🧠 **LLM 驱动数据生成** | 调用 DeepSeek API 动态生成符合格式的随机测试数据（如超市商品 CSV） |
+| 🔄 **智能失败回灌** | 读取系统报错日志，让 AI 分析失败原因并**仅重新生成错误数据**，实现测试自愈 |
+| 👁️ **多模态 OCR 识别** | 基于 EasyOCR + Pillow 图像预处理（灰度/二值化/去噪），精准提取界面文本 |
+| 🖱️ **RPA 流程编排** | 封装 PyAutoGUI + Pyperclip，模拟“登录 → 导入 → 建品 → 校验”全链路操作 |
+| 🧹 **工程化规范** | 支持截图缓存自动清理、记忆上下文管理、坐标拾取辅助工具 |
+
+---
+
+## 🗺️ 系统流程图
+
+```mermaid
+graph TD
+    A[启动主程序] --> B{检查登录状态};
+    B -- 首次登录 --> C[DeepSeek API 生成20条随机商品CSV];
+    C --> D[PyAutoGUI 上传CSV并点击建品];
+    D --> E[截图模块截取结果区域];
+    
+    E --> F{OCR识别模式};
+    F -- 文本模式 --> G[检测"批量建品完成"];
+    F -- 数字模式 --> H[提取数字判断第2位是否为0];
+    
+    G -- 成功 --> I[流程结束 清理记忆];
+    G -- 失败 --> J[读取本地失败日志CSV];
+    H -- 异常(0) --> J;
+    H -- 正常(非0) --> I;
+    
+    J --> K[DeepSeek 修正模式 重新生成错误数据];
+    K --> D;
+    
+    I --> L[结束];
