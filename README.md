@@ -21,7 +21,6 @@
 
 ## 🗺️ 系统架构流程图 (System Flowchart)
 
-```mermaid
 graph TD
     A[启动主程序] --> B{检查登录状态};
     B -- 首次登录 --> C[DeepSeek API<br>生成20条随机商品CSV];
