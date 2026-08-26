@@ -1,4 +1,4 @@
-# AI-GUI-AI-Fuzz-
+# AI_Fuzz_Testing_Framework
 融合 DeepSeek大模型 + pywinauto/pyautogui + EasyOCR，实现对桌面应用的全自动随机输入测试与结果智能分析。
 AI-Fuzz/
 ├── main.py                 # 主程序入口，循环控制
